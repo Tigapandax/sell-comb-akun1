@@ -46,6 +46,12 @@ function validate(text: string): string[] {
   if (/[\r\n]/.test(text)) problems.push("entry must be a single line");
   if (!/\$\s?\d/.test(text)) problems.push("entry must name a price (e.g. $3)");
   if (!/\bcomb\b/i.test(text)) problems.push("entry must name the thing being sold (comb)");
+  // The brief requires the line to work as a pitch: price alone is not
+  // enough, it also needs a reason or a nudge. Require an explicit
+  // call-to-action nudge so a bare price tag cannot pass validation.
+  if (!/\b(grab|get|order|buy|try)\b/i.test(text))
+    problems.push("entry must end with a nudge (grab/get/order/buy/try)");
+  if (/  /.test(text)) problems.push("entry must not contain double spaces");
   return problems;
 }
 
@@ -57,6 +63,11 @@ function selfTest(): void {
     { text: "x".repeat(200), shouldPass: false, label: "over the 199 gate" },
     { text: "Buy this comb, it is great.", shouldPass: false, label: "no price named" },
     { text: "Only $3 today, hurry!", shouldPass: false, label: "product not named" },
+    {
+      text: "This pocket comb costs $3 and tames stray side-hairs.",
+      shouldPass: false,
+      label: "price and product but no nudge",
+    },
     { text: "Line one $3 comb\nLine two", shouldPass: false, label: "two lines" },
   ];
   for (const c of cases) {
